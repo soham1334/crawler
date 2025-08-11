@@ -1,0 +1,20 @@
+{
+  "id": "1DQkIpQDrPtkdGs1eQE1Cs_-RbO6HXtdcKrbfGJPivqU",
+  "url": "https://docs.google.com/document/d/1DQkIpQDrPtkdGs1eQE1Cs_-RbO6HXtdcKrbfGJPivqU/edit?usp=drivesdk",
+  "statusCode": 200,
+  "fetchedAt": "2025-08-10T22:08:48.002Z",
+  "metadata": {
+    "fileId": "1DQkIpQDrPtkdGs1eQE1Cs_-RbO6HXtdcKrbfGJPivqU",
+    "fileName": "DISPLACEMENT-",
+    "mimeType": "application/vnd.google-apps.document",
+    "fileSize": 1024,
+    "changeType": "DELETE",
+    "ingestionType": "gdrive_delta_sync_trash",
+    "createdTime": "2024-01-27T11:51:52.075Z",
+    "modifiedTime": "2024-01-27T11:51:54.327Z",
+    "parents": [
+      "1GslZL59g_aciFD6b_jDTk215MBE8-mfH"
+    ],
+    "trashed": true
+  }
+}

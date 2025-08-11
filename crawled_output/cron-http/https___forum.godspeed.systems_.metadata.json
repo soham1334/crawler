@@ -1,0 +1,10 @@
+{
+  "id": "https://forum.godspeed.systems/",
+  "url": "https://forum.godspeed.systems/",
+  "statusCode": 500,
+  "fetchedAt": "2025-08-10T22:14:31.676Z",
+  "metadata": {
+    "error": "connect ETIMEDOUT 20.244.71.101:443",
+    "depth": 2
+  }
+}

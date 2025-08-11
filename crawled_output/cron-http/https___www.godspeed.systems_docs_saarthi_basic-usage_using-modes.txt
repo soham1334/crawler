@@ -1,0 +1,73 @@
+Skip to main content
+GodspeedDocumentation
+Search
+Welcome to Godspeed
+Microservices Framework
+Saarthi
+Welcome
+Getting Started
+Agents
+Using Multiple Agents
+Ask
+Code
+Coach
+Code Review
+Product Manager
+Debug
+QA
+Devops
+Architect
+Orchestrator
+Basic Usage
+Features
+Advanced Usage
+Model Providers
+faq
+Release-Notes
+Saarthi
+Agents
+Using Multiple Agents
+On this page
+Agents and Modes
+Agents in Saarthi are specialized personas that tailor the assistant's behavior to your current task. Each mode offers different capabilities, expertise, and access levels to help you accomplish specific goals.
+Sticky Models
+Each agent or remembers your last-used model. When switching modes, Saarthi automatically selects that model—no manual selection needed. Assign different models to different modes (e.g., Gemini 2.5 Preview for 🏗️ Architect mode, Claude Sonnet 3.7 for 💻 Code mode) and Saarthi will switch models automatically when you change modes.
+Why Use Different Modes?​
+Task specialization: Get precisely the type of assistance you need for your current task
+Safety controls: Prevent unintended file modifications when focusing on planning or learning
+Focused interactions: Receive responses optimized for your current activity
+Workflow optimization: Seamlessly transition between planning, implementing, debugging, and learning
+Switching Between Modes​
+Four ways to switch modes:
+Dropdown menu: Click the selector to the left of the chat input
+Slash command: Type /<mode-name> in the chat input
+Toggle command/Keyboard shortcut: Use the keyboard shortcut below, applicable to your operating system. Each press cycles through the available modes in sequence, wrapping back to the first mode after reaching the end.
+Operating SystemShortcutmacOS⌘ + .WindowsCtrl + .LinuxCtrl + .
+Accept suggestions: Click on mode switch suggestions that Saarthi offers when appropriate
+Built-in Agents or Modes​
+Ask
+Code
+Code-Review
+Debug
+DevOps
+Architect
+Orchestrator
+QA Lead Engineer
+Product Manager
+Coach
+Customizing Modes​
+Tailor Saarthi's behavior by customizing existing modes or creating new specialized assistants. Define tool access, file permissions, and behavior instructions to enforce team standards or create purpose-specific assistants. See Custom Modes documentation for setup instructions.
+Edit this page
+Previous
+Your First Task
+Next
+Ask
+Why Use Different Modes?
+Switching Between Modes
+Built-in Agents or Modes
+Customizing Modes
+Forum
+Discord
+Github
+Twitter
+LinkedIn

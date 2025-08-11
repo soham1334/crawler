@@ -1,0 +1,96 @@
+Skip to main content
+GodspeedDocumentation
+Search
+Welcome to Godspeed
+Microservices Framework
+1. Introduction
+1.1. Overview
+1.2. Why Godspeed?
+1.3. Design Principles
+1.4. Guard Rails
+2. Getting Started
+3. FAQs & Guides
+4. CLI
+5. Generate CRUD APIs
+6. Event sources
+7. API & Event
+8. Event Handler Functions
+9. DataSources
+10. Authentication
+11. Config
+12. Env
+13. Mappings
+14. Inline scripting for YAML configs
+15. Observability & Monitoring
+16. Deployment
+Saarthi
+Release-Notes
+Microservices Framework
+1. Introduction
+1.1. Overview
+On this page
+Godspeed - Meta Framework
+This document is meant for technology leaders, architects, and developers. Its purpose is to present the platform's overarching objectives, guiding principles, design elements, components, and functionalities to the target audience.
+Introduction​
+Our mission at Godspeed is to bring greater standardization, best practices and ease of engineering to the tech teams of the world. We wish to achieve this as a collaboration by and for the community. We wish to develop a meta-framework along with tools, integrations, learning content, licensing and marketplace, based on a value system which fosters develop-rights, equity, fairness and wellbeing for all.
+We want to democratize tech for teams to effortlessly create, maintain, and monitor complex applications with reduced effort, agility, scalability, quality, performance, cost effectiveness and minimization of technical debt and talent hurdle. Our goal is to liberate teams from the burdensome, repetitive tasks, boilerplate, wiring, so that instead of focusing on the how, they retain a razor sharp focus on the what.
+To achieve this, we're committed to providing teams with the meta-framework, tools, integrations and learning that they need to develop and maintain products, guided by first principles and best practices like
+Standardized implementation across languages, frameworks & tools
+Decoupled architecture with plug and play integrations
+Zero boilerplate with pre-built abstractions
+Schema and standards driven development
+Shift left
+Cloud agnostic setup
+No vendor lock-in
+Aims​
+Boosting tech team's efficiency​
+The meta-framework with developer guardrails, generative features and pre-built integrations provides a ready-made feature set, a YAML DSL for important abstractions, simplified project setup, OTEL based telemetry and devops tooling, streamlining the lives of developers and reducing their work and hence the chance of mistakes. This enables them to concentrate on and achieve their primary tasks with minimal effort, time, and cost.
+The framework includes the essential functionalities of a 'modern microservice' by default, allowing developers to concentrate solely on business logic, resulting in significant reduction in workload.
+Lower learning curve.​
+Developers can deliver a simple microservice on their first day itself. The standardized guardrails enforce their adoption and learning of best practices and engineering concepts, upskilling on the way as the projects proceed. In most cases, only a few in the organization need in-depth expertise, while others can quickly adapt to the framework through training and collaborate effectively, with support from internal team or from Godspeed.
+Easy brownfield adoption​
+Teams can adopt Godspeed by simply including the NPM module or jar in their existing project and installing the CLI. Godspeed ships as a node module. Hence it can be imported in any nodejs , bunjs or springboot project easily or developers can even reuse the existing event sources and data sources without any hassle.
+Security​
+The framework can read the environmental variables from a secure source like K8s Vault. It supports JWT, RBAC and ABAC based fine grained authorization. For data at rest, developers can use encryption mechanisms over datastores. Log redaction allows to hide sensitive information from logs.
+Flexibility​
+Developer should be able to implement anything they need, or replace existing eventsources or datasources with ease. They should also be able to migrate a project from one language or framework to another with least effort.
+Scale, performance and monitoring​
+For scale, we encourage the adoption of horizontal scaling approach based on Kubernetes. Developers can deploy a service on a Kubernetes cluster on any cloud.
+For performance, we believe the datasources (APIs and DBs) are the bottlenecks most of the time, and hence the framework allows an easy integration of a cache of choice, over the calls to the datasources. An easier way to setup Graphql like subscriptions and dual writes is planned.
+For monitoring, the framework microservices allows export of APM and BPM signals in OTEL format which is supported by all major observability backend solutions. We provide a pre-configured Grafana dashboard, with correlated logs and traces, and detailed APM out of the box. Using the devops plugin of Godspeed CLI, teams can install the full Grafana stack with Loki, Mimir, Tempo and Minio, on a Kubernetes cluster for scalable telemetry ingestion.
+Maintainability​
+The standardized guardrails with clearly defined developer's boundaries, ensure neat, simple & systematic implementations across projects and individual developers with diverse experiences. This avoids technical debt from creeping into the project over time. Further, the decoupled architecture and a neat and modular implementation allows agility in bringing rapid changes as per the ever evolving needs and scenarios.
+Design Principles​
+In order to serve the Goals and Tenets of the framework, we have followed certain design principles.
+Framework architecture​
+The three main pillars of Godspeed framework: eventsources, datasources, and functions or workflows.
+Do read more about them in the design principles section.
+Building blocks of framework:​
+EventSources: Pluggable event sources of different kinds like, HTTP with Express or Fastify, gRpc or Graphql server, cron, web socket, Message bus with Kafka or RabbitMQ, an event from Salesforce.
+1.1. Events: Events of async and sync kind are defined in standardized YAML DSL with endpoint, authorization rules and Swagger spec of input and output (as applicable).
+DataSources: Pluggable datastores or API clients, to send or retrieve data. For ex. MongoDB, Redis, AWS API etc
+Pure Workflows or Functions: The events invoke pure functions or workflows which contain the business logic. They take JSON as input and return JSON based output.
+Config: The configuration variables as well as their values are defined in yaml files under config/ directory. Some variables are specific to the framework and rest variables can be created as per the business use cases.
+ENV: Sensitive data, like database URLs, that require concealment are specified in .env files and made available in the rest of the project via GSContext object.
+Features​
+Edit this page
+Previous
+Welcome to Godspeed
+Next
+1.2. Why Godspeed?
+Introduction
+AimsBoosting tech team's efficiency
+Lower learning curve.
+Easy brownfield adoption
+Security
+Flexibility
+Scale, performance and monitoring
+Maintainability
+Design Principles
+Framework architectureBuilding blocks of framework:
+Features
+Forum
+Discord
+Github
+Twitter
+LinkedIn

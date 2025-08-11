@@ -1,0 +1,222 @@
+// C:\Users\SOHAM\Desktop\Crawler-sdk\Crawler-sdk\src\functions\webhook-api\gdrive-api-utils.ts
+
+import { google, drive_v3 } from 'googleapis';
+import { JWT } from 'google-auth-library'; // Switched to JWT for Service Account authentication
+import { GSStatus, logger } from '@godspeedsystems/core';
+import * as fs from 'fs/promises'; // Import for reading service account key file
+
+// Define the structure for the service account key JSON
+// This interface should ideally be imported from a shared location like interfaces.ts
+// For now, it's defined locally to ensure type safety.
+export interface ServiceAccountKey {
+    type?: string;
+    project_id?: string;
+    private_key_id?: string;
+    private_key?: string;
+    client_email?: string;
+    client_id?: string;
+    auth_uri?: string;
+    token_uri?: string;
+    auth_provider_x509_cert_url?: string;
+    client_x509_cert_url?: string;
+    universe_domain?: string;
+}
+
+// Interfaces for the webhook registration and deregistration results.
+export interface WebhookRegistrationResult {
+    success: boolean;
+    // secret?: string; // Removed: 'secret' is an internal token, not from Google's response
+    externalId?: string;    // The ID of the watch channel on Google's side (Google's channel ID)
+    resourceId?: string;    // The original resource ID (folderId/fileId) that was watched
+    secret?: string; // Google's unique resource ID for the channel (from response.data.resourceId)
+    startpageToken?: string;
+    nextPageToken?: string;
+    otherCrawlerSpecificTokens?: any; // Added for completeness, if any other tokens are returned
+    error?: string;
+}
+
+export interface WebhookDeregistrationResult {
+    success: boolean;
+    error?: string;
+}
+
+export class GDriveApiUtils {
+
+    /**
+     * Creates an authenticated Google Drive client using a Service Account (JWT).
+     * This method is now specifically for service account authentication.
+     * It loads the service account key from a string or a file path.
+     * @param serviceAccountConfig An object containing either the serviceAccountKey as a stringified JSON
+     * or the serviceAccountKeyPath to the JSON file.
+     * @returns An authenticated Drive client instance.
+     * @throws {Error} If authentication fails or service account key is invalid/missing.
+     */
+    private static async getAuthClient(serviceAccountConfig: { serviceAccountKey?: string; serviceAccountKeyPath?: string }): Promise<drive_v3.Drive> {
+        let serviceAccountKey: ServiceAccountKey;
+
+        try {
+            if (serviceAccountConfig.serviceAccountKey) {
+                serviceAccountKey = JSON.parse(serviceAccountConfig.serviceAccountKey);
+                logger.debug("[gdrive-api-utils]Using service account key from string config for authentication.");
+            } else if (serviceAccountConfig.serviceAccountKeyPath) {
+                const keyFileContent = await fs.readFile(serviceAccountConfig.serviceAccountKeyPath, 'utf8');
+                serviceAccountKey = JSON.parse(keyFileContent);
+                logger.debug(`[gdrive-api-utils]Using service account key from file: ${serviceAccountConfig.serviceAccountKeyPath} for authentication.`);
+            } else {
+                throw new Error("Service account key or key path is missing for Google Drive authentication.");
+            }
+        } catch (error: any) {
+            logger.error(`[gdrive-api-utils]Failed to load/parse service account key: ${error.message}`, { error });
+            throw new Error(`Invalid service account key: ${error.message}`);
+        }
+
+        if (!serviceAccountKey.client_email || !serviceAccountKey.private_key) {
+            throw new Error("Service account key is missing 'client_email' or 'private_key'.");
+        }
+
+        // Initialize JWT client for service account
+        const jwtClient = new google.auth.JWT({
+            email: serviceAccountKey.client_email,
+            key: serviceAccountKey.private_key,
+            // Ensure appropriate scopes are provided. drive.readonly is sufficient for webhook/changes.list.
+            scopes: ['https://www.googleapis.com/auth/drive.readonly'],
+        });
+
+        try {
+            await jwtClient.authorize();
+            logger.info("[gdrive-api-utils]JWT client authorized successfully.");
+            return google.drive({ version: 'v3', auth: jwtClient });
+        } catch (error: any) {
+            logger.error(`[gdrive-api-utils]Failed to authorize JWT client or create Drive client: ${error.message}`, { error });
+            throw new Error(`Authentication failed: ${error.message}`);
+        }
+    }
+
+    /**
+     * Registers a new watch channel (webhook) with the Google Drive API for a specific resource.
+     * This method now expects service account credentials.
+     * @param externalResourceId The ID of the Drive folder to watch.
+     * @param callbackUrl The URL that Google will send notifications to.
+     * @param channelToken A unique string for the channel, generated by your system.
+     * @param serviceAccountConfig The service account configuration containing key or key path.
+     * @returns A WebhookRegistrationResult object with the result of the operation.
+     */
+    public static async registerWebhook(
+        externalResourceId: string, // This is the folder ID that you want to watch
+        callbackUrl: string,
+        channelToken: string, // This is your internally generated secret for the channel
+        serviceAccountConfig: { serviceAccountKey?: string; serviceAccountKeyPath?: string }, // Expect service account config
+    ): Promise<WebhookRegistrationResult> {
+        logger.info(`Attempting to register webhook for resource ID: ${externalResourceId}`);
+        console.log("DEBUG START----------from gdrive registerWebhook-------------")
+        console.log("Service Account Config:", serviceAccountConfig)
+        console.log("DEBUG END-----------------------------------")
+        try {
+            const drive = await this.getAuthClient(serviceAccountConfig); // Authenticate using service account
+            
+            // **STEP 1: Get the starting page token.**
+            // This token marks the point from which you'll start receiving changes.
+            const startPageTokenResponse = await drive.changes.getStartPageToken({});
+            const startPageToken = startPageTokenResponse.data.startPageToken;
+
+            if (!startPageToken) {
+                logger.error("[gdrive-api-utils]Failed to get starting page token for GDrive.");
+                return { success: false, error: "Failed to get starting page token." };
+            }
+
+            // The request body for the `watch` method, telling Google where to send notifications.
+            const channelPayload = {
+                id: channelToken, // This 'id' is echoed back in the 'x-goog-channel-id' header of notifications.
+                                  // It's crucial for verifying the authenticity of incoming webhooks.
+                type: 'web_hook',
+                address: callbackUrl.trim(), // Ensure no leading/trailing whitespace for HTTPS validation
+            };
+
+            logger.debug(`Sending watch channel request to GDrive API with payload: ${JSON.stringify(channelPayload)}`);
+
+            // **STEP 2: Use the drive.files.watch method to create a watch channel.**
+            // This registers your webhook with Google Drive for the specified file/folder.
+            const response = await drive.files.watch({
+                fileId: externalResourceId, // The file or folder ID to monitor for changes
+                requestBody: channelPayload,
+            });
+
+            // Check if Google Drive returned a successful registration response with necessary IDs.
+            if (response.data.id && response.data.resourceId) {
+                logger.info(` GDrive Watch Channel Registered:
+    Google Channel ID : ${response.data.id}
+    Channel Resource ID : ${response.data.resourceId}
+    Watched File ID   : ${externalResourceId}
+    Starting Token    : ${startPageToken}`);
+
+                // **STEP 3: Return the page token along with the other channel details.**
+                // The externalId is Google's actual channel ID which will appear in 'x-goog-channel-id'.
+                // The channelResourceId is a Google-generated ID for the watched resource tied to this channel.
+                return {
+                    success: true,
+                    secret: response.data.id, // Google's channel ID, important for validation
+                    resourceId: externalResourceId, // The original folder/file ID watched
+                    externalId: response.data.resourceId, // Google's unique resource ID for the channel
+                    startpageToken: startPageToken, // Initial page token to start crawling changes from
+                    nextPageToken: startPageToken // For initial run, nextPageToken can be same as startPageToken
+                };
+            } else {
+                logger.error("[gdrive-api-utils]API call to create watch channel succeeded, but no channel ID or resource ID was returned.");
+                return { success: false, error: "API call succeeded, but no channel ID or resource ID was returned." };
+            }
+        } catch (error: any) {
+            logger.error(`[gdrive-api-utils]Failed to register watch channel with GDrive API for resource ID ${externalResourceId}: ${error.message}`, { error });
+            return { success: false, error: error.message };
+        }
+    }
+
+    /**
+     * Stops a watch channel (deregisters a webhook) with the Google Drive API.
+     * This method now expects service account credentials.
+     * @param webhookId The ID of the watch channel on Google's side (Google's channel ID).
+     * @param channelResourceId The channel's unique resource ID (from x-goog-resource-id header).
+     * @param serviceAccountConfig The service account configuration containing key or key path.
+     * @returns A WebhookDeregistrationResult object with the result of the operation.
+     */
+    public static async deregisterWebhook(
+        webhookId: string, // This is Google's channel ID (externalId)
+        channelResourceId: string, // This is Google's channel resource ID
+        serviceAccountConfig: { serviceAccountKey?: string; serviceAccountKeyPath?: string }, // Expect service account config
+    ): Promise<WebhookDeregistrationResult> {
+        logger.info(`[gdrive-api-utils]Attempting to stop GDrive watch channel with ID: ${webhookId}`);
+        
+        try {
+            const drive = await this.getAuthClient(serviceAccountConfig); // Authenticate using service account
+            await drive.channels.stop({
+                requestBody: {
+                    id: webhookId,
+                    resourceId: channelResourceId,
+                }
+            });
+            logger.info(`[gdrive-api-utils]Successfully stopped GDrive watch channel with ID: ${webhookId}`);
+            return { success: true };
+        } catch (error: any) {
+            logger.error(`[gdrive-api-utils]Failed to stop GDrive watch channel ${webhookId}: ${error.message}`, { error });
+            return { success: false, error: error.message };
+        }
+    }
+
+    /**
+     * Verifies that the service account credentials are valid by making a simple API call.
+     * This method now expects service account credentials.
+     * @param serviceAccountConfig The service account configuration containing key or key path.
+     * @returns A boolean indicating if the credentials are valid.
+     */
+    public static async verifyCredentials(serviceAccountConfig: { serviceAccountKey?: string; serviceAccountKeyPath?: string }): Promise<boolean> {
+        logger.debug("Attempting to verify Google Drive credentials using service account.");
+        
+        try {
+            await this.getAuthClient(serviceAccountConfig); // Authenticate using service account
+            logger.info("[gdrive-api-utils]Google Drive credentials successfully verified.");
+            return true;
+        } catch (error: any) {
+            logger.error(`[gdrive-api-utils]Failed to verify Google Drive credentials: ${error.message}`, { error });
+            return false;
+        }
+    }
+}

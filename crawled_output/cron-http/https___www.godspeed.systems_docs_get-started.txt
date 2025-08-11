@@ -1,0 +1,109 @@
+Skip to main content
+GodspeedDocumentation
+Search
+Welcome to Godspeed
+Microservices Framework
+1. Introduction
+2. Getting Started
+2.1. Installation
+2.2. My First Project
+2.3. Detailed Walthrough
+2.4. Environment Configuration
+3. FAQs & Guides
+4. CLI
+5. Generate CRUD APIs
+6. Event sources
+7. API & Event
+8. Event Handler Functions
+9. DataSources
+10. Authentication
+11. Config
+12. Env
+13. Mappings
+14. Inline scripting for YAML configs
+15. Observability & Monitoring
+16. Deployment
+Saarthi
+Release-Notes
+Microservices Framework
+2. Getting Started
+2.1. Installation
+On this page
+Getting Started with Godspeed
+This guide provides a step-by-step guide to install and get started with Godspeed Meta-Framework. It covers the prerequisites and installation process, both manual and using easy installation scripts. You will learn how to create your first Godspeed project or service and run the development server.
+Install Godspeed​
+The following setup script installs all required prerequisites and the Godspeed runtime components automatically. This simplifies the onboarding process for new users by avoiding manual setup of individual dependencies.
+Windows Users​
+Open Powershell as Administrator and run
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/zero8dotdev/install-godspeed-daemon/main/CompleteInstall.ps1" -OutFile "install.ps1"; Start-Process powershell -ArgumentList "-File .\install.ps1" -Verb RunAs
+Mac/Linux Users​
+curl -fsSL https://raw.githubusercontent.com/zero8dotdev/install-godspeed-daemon/main/CompleteInstall.sh | bash
+✅ The Script Will Install:​
+ComponentPurposenvmNode Version Manager - helps switch between Node.js versionsnodeJavaScript runtime (installed via nvm)npmNode package manager (comes with Node.js)pnpmEfficient alternative to npm/yarn for managing dependenciescorepackNode’s built-in tool for package manager handlinggitVersion control system - required to clone repositoriesgodspeed CLICommand-line interface to scaffold, run and manage services
+Manual Installation​
+If you prefer manual setup, follow the steps below:
+1. Ensure the Prerequisites are installed:
+nvm (Node Version Manager)
+node.js (v18 or higher, installed via nvm)
+git
+corepack (comes with Node.js)
+pnpm (can be enabled via corepack: corepack enable pnpm)
+2. Install the Godspeed framework globally:
+npm install -g @godspeedsystems/godspeed
+Verify Installation​
+Confirm successful installation:
+godspeed --version
+Creating and Running Your First Project​
+Follow these steps to set up and launch your new Godspeed project:
+Create a new project:
+godspeed create my-project
+Navigate to the project directory:
+cd my-project
+Start the development server:
+godspeed serve
+Accessing and Testing Your API with Swagger UI​
+Godspeed automatically generates interactive API documentation using Swagger UI.
+Access Swagger UI:
+The Swagger UI is typically available at:
+http://<BASE_URL>:<PORT>/<http_docs_endpoint>`
+By default, this is:
+http://localhost:3000/api-docs
+If you need to customize the default port (3000) or the Swagger endpoint (/api-docs), you can modify the ./src/eventsources/http.yaml file.
+Test the /helloworld API:
+In the Swagger UI, locate the /helloworld endpoint.
+Click the Try it out button.
+You will be prompted to fill in a name parameter. Enter a name (e.g., "John") and send the request.
+The server will return the following response:
+Hello `John`
+Troubleshooting Common Issues​
+Here are solutions to some common issues you might encounter:
+"Running scripts is disabled on this system"
+Solution: Run PowerShell as Administrator and execute:
+Set-ExecutionPolicy RemoteSigned
+"Port Already in Use"
+Error:
+Error: Port 3000 is already in use
+Solution: Stop any other services using port 3000, or modify the port in src/eventsources/http.yaml.
+Additional Resources​
+Godspeed CLI Help:
+To see a list of available Godspeed commands, use:
+godspeed --help
+Refer to the full CLI spec for more detailed information, including how to add plugins for eventsources and datasources
+Edit this page
+Previous
+1.4. Guard Rails
+Next
+2.2. My First Project
+Install GodspeedWindows Users
+Mac/Linux Users
+✅ The Script Will Install:
+Manual Installation
+Verify Installation
+Creating and Running Your First ProjectAccessing and Testing Your API with Swagger UI
+Troubleshooting Common Issues
+Additional Resources
+Forum
+Discord
+Github
+Twitter
+LinkedIn

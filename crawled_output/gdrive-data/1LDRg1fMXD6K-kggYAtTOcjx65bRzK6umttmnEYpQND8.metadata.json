@@ -1,0 +1,20 @@
+{
+  "id": "1LDRg1fMXD6K-kggYAtTOcjx65bRzK6umttmnEYpQND8",
+  "url": "https://docs.google.com/document/d/1LDRg1fMXD6K-kggYAtTOcjx65bRzK6umttmnEYpQND8/edit?usp=drivesdk",
+  "statusCode": 200,
+  "fetchedAt": "2025-08-10T22:08:48.002Z",
+  "metadata": {
+    "fileId": "1LDRg1fMXD6K-kggYAtTOcjx65bRzK6umttmnEYpQND8",
+    "fileName": "Ingestion-SDK Framework",
+    "mimeType": "application/vnd.google-apps.document",
+    "fileSize": 20117,
+    "changeType": "DELETE",
+    "ingestionType": "gdrive_delta_sync_trash",
+    "createdTime": "2025-07-23T06:00:44.313Z",
+    "modifiedTime": "2025-07-27T15:47:33.957Z",
+    "parents": [
+      "1GslZL59g_aciFD6b_jDTk215MBE8-mfH"
+    ],
+    "trashed": true
+  }
+}

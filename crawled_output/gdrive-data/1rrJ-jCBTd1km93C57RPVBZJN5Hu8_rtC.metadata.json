@@ -1,0 +1,18 @@
+{
+  "id": "1rrJ-jCBTd1km93C57RPVBZJN5Hu8_rtC",
+  "url": "https://drive.google.com/file/d/1rrJ-jCBTd1km93C57RPVBZJN5Hu8_rtC/view?usp=drivesdk",
+  "statusCode": 200,
+  "fetchedAt": "2025-08-10T22:14:00.831Z",
+  "metadata": {
+    "fileId": "1rrJ-jCBTd1km93C57RPVBZJN5Hu8_rtC",
+    "fileName": "Crawler_Ingester (1).md",
+    "mimeType": "text/markdown",
+    "fileSize": 4008,
+    "createdTime": "2025-08-08T12:32:27.827Z",
+    "modifiedTime": "2025-07-19T10:06:34.000Z",
+    "parents": [
+      "1GslZL59g_aciFD6b_jDTk215MBE8-mfH"
+    ],
+    "ingestionType": "gdrive_full_scan"
+  }
+}
